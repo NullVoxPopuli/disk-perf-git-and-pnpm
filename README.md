@@ -14,7 +14,14 @@ Steps:
 
 Have Node.js >= 22.11.0 and pnpm 10.2.1 installed.
 
-The repository pins Node.js 22.11.0 and pnpm 10.2.1 for Volta, and pnpm 10.2.1 for mise. Check the versions your commands actually run before filling the cache:
+<details>
+<summary>Optional version managers</summary>
+
+[proto](https://moonrepo.dev/proto), [Volta](https://volta.sh/), and [mise](https://mise.jdx.dev/) can help manage the toolchain. The repository pins Node.js 22.11.0 and pnpm 10.2.1 for Volta in `package.json`, and pnpm 10.2.1 for mise in `mise.toml`. No `.prototools` file is committed, so check the versions proto selects.
+
+</details>
+
+Check the versions your commands actually run before filling the cache:
 
 ```bash
 node --version
