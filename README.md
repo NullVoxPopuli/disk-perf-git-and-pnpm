@@ -12,10 +12,21 @@ Steps:
 
 ### Setup
 
-have `node` @ >= 22.11 
-have `pnpm` @ >= 10.2
+Have Node.js >= 22.11.0 and pnpm 10.2.1 installed.
 
-(if you have [proto](https://moonrepo.dev/proto) (with auto-install) or [volta](https://volta.sh/) installed, these versions will be selected for you)
+<details>
+<summary>Optional version managers</summary>
+
+[proto](https://moonrepo.dev/proto), [Volta](https://volta.sh/), and [mise](https://mise.jdx.dev/) can help manage the toolchain. The repository pins Node.js 22.11.0 and pnpm 10.2.1 for Volta in `package.json`, and pnpm 10.2.1 for mise in `mise.toml`. No `.prototools` file is committed, so check the versions proto selects.
+
+</details>
+
+Check the versions your commands actually run before filling the cache:
+
+```bash
+node --version
+pnpm --version
+```
 
 ```bash
 git clone https://github.com/NullVoxPopuli/disk-perf-git-and-pnpm.git
