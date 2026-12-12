@@ -32,8 +32,12 @@ pnpm --version
 git clone https://github.com/NullVoxPopuli/disk-perf-git-and-pnpm.git
 cd disk-perf-git-and-pnpm
 
-pnpm install # Fill the cache so we don't hit the network during testing
+pnpm store path # Verify the store is outside this checkout and survives cleaning
+pnpm install # Untimed preparation; network access is allowed
 ```
+
+Use the same pnpm 10.2.1, lockfiles, dependency configuration and store for preparation
+and measurement. Do not update dependencies or regenerate lockfiles for a run.
 
 ### Gather Results
 
@@ -51,13 +55,41 @@ Windows Powershell:
 
 And then once that finishes, we can run the _install_ test:
 ```bash
-time ( pnpm install )
+time ( pnpm install --offline ) || (
+  install_status=$?
+  printf '%s\n' 'Install failed; discard this clean/install pair.' >&2
+  exit "$install_status"
+)
 ```
 
 Windows Powershell:
 ```powershell
-(Measure-Command { pnpm install }).ToString()
+& {
+    $ErrorActionPreference = 'Stop'
+    (Measure-Command {
+        pnpm install --offline
+        if ($LASTEXITCODE -ne 0) {
+            throw "Install failed (exit $LASTEXITCODE); discard this clean/install pair."
+        }
+    }).ToString()
+}
 ```
+
+Only report a pair when both clean commands and the install succeed. The Bash/zsh
+example preserves the failed install's exit status; its printed time must be discarded.
+The PowerShell example checks the native exit code inside the measured block and
+throws before displaying elapsed time. Its error preference is scoped to the example.
+
+[pnpm offline mode](https://pnpm.io/10.x/cli/install#--offline) fails if required
+packages are missing from the store; it never retries online. If preparation is
+incomplete, discard the failed pair, repeat the untimed preparation (including any
+necessary toolchain artifacts), then restart the clean/install pair. Keep lifecycle
+scripts enabled: `--offline` controls pnpm's package fetching, but does not prevent
+lifecycle scripts or their subprocesses from accessing the network. It is not
+system-wide network isolation.
+
+This offline requirement tightens the methodology for future results. Historical
+rows are unchanged and are not retroactively verified as offline measurements.
 
 <details><summary>If using zsh</summary>
   
