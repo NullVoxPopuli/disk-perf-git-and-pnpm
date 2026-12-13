@@ -40,13 +40,21 @@ pnpm install # Fill the cache so we don't hit the network during testing
 Since you've installed all the dependencies already,
 we can start with the _clean_ test:
 ```bash 
-time ( git clean -Xfd; git clean -fd )
+time ( git clean -Xfd && git clean -fd )
 ```
 
 
 Windows Powershell:
 ```powershell
-(Measure-Command { git clean -Xfd; git clean -fd }).ToString()
+& {
+    $ErrorActionPreference = 'Stop'
+    (Measure-Command {
+        git clean -Xfd
+        if ($LASTEXITCODE -ne 0) { throw "First clean failed (exit $LASTEXITCODE)." }
+        git clean -fd
+        if ($LASTEXITCODE -ne 0) { throw "Second clean failed (exit $LASTEXITCODE)." }
+    }).TotalSeconds
+}
 ```
 
 And then once that finishes, we can run the _install_ test:
@@ -56,8 +64,42 @@ time ( pnpm install )
 
 Windows Powershell:
 ```powershell
-(Measure-Command { pnpm install }).ToString()
+& {
+    $ErrorActionPreference = 'Stop'
+    (Measure-Command {
+        pnpm install
+        if ($LASTEXITCODE -ne 0) { throw "Install failed (exit $LASTEXITCODE)." }
+    }).TotalSeconds
+}
 ```
+
+The successful untimed `pnpm install` in Setup warms the pnpm store. Then collect five
+successful **clean → install** pairs with the commands above. Finish each install
+before the next clean so each clean starts with a populated dependency tree. Five
+is a practical default, not a claim of statistical power. Keep the checkout commit,
+Node.js/pnpm versions, store location, command flags, hardware and environment
+the same across pairs. A warm pnpm store does not imply a particular OS cache state.
+
+Record each pair's raw wall-clock times in run order. In Bash use `real`, in zsh
+use `total`, and in PowerShell use `TotalSeconds` (not `Seconds`); include any
+minutes or hours when converting to seconds. Keep full precision until calculating
+the median clean time and, separately, the median install time. For five samples,
+each median is the middle value after sorting that phase's times. With an even
+number of samples, use the mean of the two middle values. Round only the two final
+medians to one decimal second for the result table. Do not average medians or
+present their sum as a median paired total. Label and retain all samples if you
+report more than five pairs; do not select only the fastest runs.
+
+Illustrative example (seconds, pairs in run order; not a benchmark result): clean
+`1.234, 2.040, 1.800, 1.502, 1.901`; install
+`5.990, 5.120, 5.800, 5.460, 5.300`. The medians are `1.800` and `5.460`,
+displayed as `1.8` and `5.5` seconds.
+
+If either clean command or the install fails, or a measurement is interrupted or
+incomplete, exclude that entire pair. Keep the failure and its output separately,
+restore a verified populated tree with an untimed install, then start a new pair
+under the same conditions. Collect five complete successful pairs before reporting;
+never discard a slow but successful pair or repeat only a slow phase.
 
 <details><summary>If using zsh</summary>
   
@@ -99,6 +141,13 @@ and round to the tenths decimal place
 </details>
 
 ### PR your Results back to this Repo
+
+Add one row using the two median times. In the PR description, include the raw
+clean/install pairs in run order and note the checkout commit, Node.js/pnpm versions,
+store location, command flags, native or VM environment, encryption, relevant
+indexing/security tools, warm-store preparation and any workload changes. The
+existing notes column can summarize relevant conditions. This protocol applies to
+new submissions; historical rows retain their original methods and values.
 
 [and interact with the results here](https://markdown-table.nullvoxpopuli.com/?cv=%5B%5B%22%20Clean%20(s)%20%22%2C%22%2300aa00%22%2C%22%23aa0000%22%5D%2C%5B%22%20Install%20(s)%20%22%2C%22%2300aa00%22%2C%22%23aa0000%22%5D%2C%5B%22Clean%20(s)%22%2C%22%235cd472%22%2C%22%23ff5252%22%5D%2C%5B%22Install%20(s)%22%2C%22%235cd472%22%2C%22%23ff5252%22%5D%5D&file=https%3A%2F%2Fraw.githubusercontent.com%2FNullVoxPopuli%2Fdisk-perf-git-and-pnpm%2Frefs%2Fheads%2Fmain%2FREADME.md&key=)
 
