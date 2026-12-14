@@ -37,6 +37,14 @@ pnpm install # Fill the cache so we don't hit the network during testing
 
 ### Gather Results
 
+On macOS, Linux, or Git Bash, run both tests with one command. Pass a number to repeat them:
+
+```bash
+./bench.sh 3
+```
+
+To run the tests by hand:
+
 Since you've installed all the dependencies already,
 we can start with the _clean_ test:
 ```bash 
