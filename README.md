@@ -184,6 +184,8 @@ and round to the tenths decimal place
 | 2026-08-21 | Apple M1 Pro (10 Core, 8p2e)             | 16       | 47.7      | 55.3        | macOS 26.6.2                       | APFS (Encrypted)      | APPLE SSD AP1024R 1TB                              |                                                                                                                                   |
 | 2026-10-13 | Intel Core Ultra 7 258V (8 threads)      | 30       | 5.1       | 19.1        | Omarchy (Arch-based, kernel 7.2.5) | btrfs                 | KIOXIA KBG60ZNS1T02 1TB NVMe                       | median of 4 runs                                                                                                                  |
 | 2026-10-22 | Intel Core i7-14790F | 64 | 22.5 | 23.0 | macOS 15.8.1 | APFS | INTEL Optane 905p 480G | 5-run mean; Spotlight enabled; SIP custom configuration
+| 2026-12-14 | Apple M5 Max (18 Core, 6p12e) | 36 | 27.7 | 21.8 | macOS 27.2.1 | APFS | APPLE SSD AP0512Z 500GB | median of 10 runs after 1 warm-up; FileVault off; machine busy (load average 8-14); node 26.13.0 / pnpm 10.2.1 |
+| 2026-12-14 | AMD Ryzen 9 9955HX (16 vCPU) | 11 | 5.1 | 14.0 | Ubuntu 24.04.5 LTS | ext4 | QEMU virtual disk 160GB | KVM VM on a mini PC; median of 10 runs after 1 warm-up; machine busy (load average ~10); kernel: 6.8.0-151-generic; node 24.23.0 / pnpm 10.2.1 |
 ----------------------
 
 ## What to do for now?
