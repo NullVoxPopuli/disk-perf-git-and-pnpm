@@ -35,6 +35,40 @@ cd disk-perf-git-and-pnpm
 pnpm install # Fill the cache so we don't hit the network during testing
 ```
 
+### Optional automated run
+
+Use a **fresh disposable clone** with the tools above, before running any manual
+install. From its root, choose a new output file in an existing external directory:
+
+```bash
+node benchmark.mjs --runs 5 --warmup 1 --output ../results.json --confirm-clean
+node --test benchmark.test.mjs
+```
+
+The runner performs one untimed `pnpm install`, then five pairs of
+`git clean -Xfd` followed by `git clean -fd` (one timer) and `pnpm install`
+(a separate timer). Each count accepts 1–100. These are runner defaults.
+Pass `--offline` to time `pnpm install --offline` without an online retry. Lifecycle scripts can access the network.
+The runner sets `npm_config_frozen_lockfile=true` to prevent lockfile updates.
+Use stock pnpm settings and an external store. On Windows use a native pnpm
+executable or set `PNPM_CJS` to the absolute path of the trusted pnpm.cjs entry
+point for Node. Shell wrappers such as pnpm.cmd aren't executed.
+
+Keep the clone exclusively for this process. Don't edit it, mount filesystems
+inside it, redirect logs there or run other tools against it. The runner refuses
+pre-existing ignored and untracked paths. After install it permits only root
+and fixture node_modules, Nuxt's .nuxt and SvelteKit's .svelte-kit. It checks
+Git's previews and pins the reviewed workload to Git object IDs. Revisit those
+checks if fixtures change. A sibling .benchmark.lock prevents concurrent runs.
+After a crash verify all children have stopped before removing a stale lock.
+Start again in a fresh clone after success or failure.
+
+Child stdin is closed and output streams to stderr. Timings include process
+startup and output. JSON records raw seconds, separate medians, means, ranges
+and population standard deviations (zero for one sample). Disk and filesystem
+are unknown. Results publish only on success via a hard link in the destination
+directory, which must support hard links. Keep raw results and identify the mode when reporting.
+
 ### Gather Results
 
 Since you've installed all the dependencies already,
